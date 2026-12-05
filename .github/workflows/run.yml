@@ -3,6 +3,8 @@ name: FGO Daily Bonus
 on:
   push:
     branches: [ master ]
+    paths-ignore:
+      - '.last-run'
   schedule:
     - cron: '30 19 * * *'
   workflow_dispatch:
@@ -12,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.VERY_IMPORTANT_TOKEN }}
 
     - uses: actions/setup-python@v5
       with:
@@ -32,3 +36,13 @@ jobs:
         TGAdminId: ${{ secrets.TELEGRAM_ADMIN_ID }}
         GithubToken: ${{ secrets.VERY_IMPORTANT_TOKEN }}
         GithubName: ${{ secrets.VERY_IMPORTANT_NAME }}
+
+    - name: Keepalive
+      if: github.event_name != 'push'
+      run: |
+        date -u +"%Y-%m-%dT%H:%M:%SZ" > .last-run
+        git config user.name "A44002690"
+        git config user.email "A44002690@users.noreply.github.com"
+        git add .last-run
+        git commit -m "chore: keepalive" || exit 0
+        git push || true
