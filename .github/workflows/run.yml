@@ -18,7 +18,7 @@ jobs:
         python-version: '3.11'
 
     - name: Install dependencies
-      run: pip install pycryptodome requests cryptography
+      run: pip install pycryptodome requests "cryptography==42.0.7"
 
     - name: Run
       run: python main.py
